@@ -5,7 +5,8 @@
 
 use eframe::egui;
 use egui_extras::DatePickerButton;
-use jiff::{Zoned, civil::Date as CivilDate, tz::TimeZone};
+use jiff::{ZonedDateTime, civil::Date as CivilDate, tz::TimeZone};
+use jiff_0_2::civil::Date as PickerDate;
 use time::OffsetDateTime;
 
 /// Format an integer as a two-digit string (00-99).
@@ -25,7 +26,7 @@ pub struct DateTimeModel {
 
 impl Default for DateTimeModel {
     fn default() -> Self {
-        let now = Zoned::now();
+        let now = ZonedDateTime::now();
 
         Self {
             date: now.date(),
@@ -58,17 +59,26 @@ pub fn update(model: &mut DateTimeModel, msg: DateTimeMsg) {
     }
 }
 
+// Both Jiff versions validate the same range of Gregorian dates.
+fn to_picker_date(date: CivilDate) -> PickerDate {
+    PickerDate::new(date.year(), date.month(), date.day()).expect("valid Jiff civil date")
+}
+
+fn from_picker_date(date: PickerDate) -> CivilDate {
+    CivilDate::new(date.year(), date.month(), date.day()).expect("valid Jiff civil date")
+}
+
 /// Render the picker controls and return any triggered messages.
 pub fn view(model: &DateTimeModel, ui: &mut egui::Ui) -> Vec<DateTimeMsg> {
     let mut msgs = Vec::new();
 
     ui.horizontal(|ui| {
-        let mut date = model.date;
+        let mut date = to_picker_date(model.date);
         if ui
             .add(DatePickerButton::new(&mut date).show_icon(true))
             .changed()
         {
-            msgs.push(DateTimeMsg::SetDate(date));
+            msgs.push(DateTimeMsg::SetDate(from_picker_date(date)));
         }
         ui.add_space(8.0);
 
@@ -127,7 +137,7 @@ pub fn to_offset_datetime(model: &DateTimeModel) -> Result<OffsetDateTime, Strin
 
     let datetime = model.date.at(model.hour as i8, model.minute as i8, 0, 0);
     let zoned = datetime
-        .to_zoned(TimeZone::system())
+        .to_zoned_datetime(TimeZone::system())
         .map_err(|_| "Invalid local date/time (likely skipped by offset)".to_string())?;
     let timestamp = zoned.timestamp();
     let unix_nanos = i128::from(timestamp.as_second()) * 1_000_000_000
@@ -140,7 +150,7 @@ pub fn to_offset_datetime(model: &DateTimeModel) -> Result<OffsetDateTime, Strin
 
 /// Update the model fields to the current local date and time.
 fn set_to_now(model: &mut DateTimeModel) {
-    let now = Zoned::now();
+    let now = ZonedDateTime::now();
     model.date = now.date();
     model.hour = i32::from(now.hour());
     model.minute = i32::from(now.minute());
@@ -149,6 +159,21 @@ fn set_to_now(model: &mut DateTimeModel) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn picker_date_round_trips_jiff_date_boundaries() {
+        for (model_date, picker_date) in [
+            (CivilDate::MIN, PickerDate::MIN),
+            (
+                CivilDate::new(2024, 2, 29).unwrap(),
+                PickerDate::new(2024, 2, 29).unwrap(),
+            ),
+            (CivilDate::MAX, PickerDate::MAX),
+        ] {
+            assert_eq!(to_picker_date(model_date), picker_date);
+            assert_eq!(from_picker_date(picker_date), model_date);
+        }
+    }
 
     #[test]
     fn default_datetime_is_now() {
