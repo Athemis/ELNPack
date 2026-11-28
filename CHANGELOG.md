@@ -2,12 +2,18 @@
 
 ### 🐛 Bug Fixes
 
+- Use simple options with zip 9
+## [0.1.5] - 2026-07-29
+
+### 🐛 Bug Fixes
+
 - *(markdown)* Adapt cursor range index to CharIndex for egui 0.35
 - *(ui)* Replace deprecated show_inside with show for egui 0.35
 
 ### ⚙️ Miscellaneous Tasks
 
 - Add tokensave artifacts to gitignore
+- *(release)* Bump version to 0.1.5
 ## [0.1.4] - 2026-04-20
 
 ### 🚀 Features
