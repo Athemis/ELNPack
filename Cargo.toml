@@ -2,7 +2,7 @@
 name = "elnpack"
 version = "0.1.5"
 edition = "2024"
-rust-version = "1.92.0"
+rust-version = "1.95.0"
 description = "Lightweight electronic lab notebook (ELN) entry packager that creates .eln archives with Markdown notes, attachments, and RO-Crate metadata."
 license = "MIT"
 authors = ["Alexander Minges"]
@@ -13,9 +13,9 @@ keywords = ["science", "eln", "electronic-lab-notebook", "ro-crate", "research-d
 
 
 [dependencies]
-eframe = "0.35"
-egui = "0.35"
-egui_extras = { version = "0.35", features = ["datepicker", "image", "svg"] }
+eframe = "0.37"
+egui = "0.37"
+egui_extras = { version = "0.37", features = ["datepicker", "image", "svg"] }
 rfd = "0.18"
 zip = { version = "9.8", default-features = false, features = ["deflate"] }
 serde_json = "1.0"
@@ -28,10 +28,10 @@ anyhow = "1.0"
 jiff = "0.2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tiff", "gif", "webp"] }
 pulldown-cmark = "0.13"
-# Keep resvg at 0.45.x to match egui_extras 0.34.x (prevents usvg version mismatch).
 resvg = { version = "0.45", default-features = false }
 crossbeam-channel = "0.5"
-egui-phosphor = { version = "0.13", default-features = false, features = ["regular"] }
+# Use the maintained compatible fork until upstream supports egui 0.37.
+egui-phosphor = { package = "egui-pop-phosphor", version = "0.15", default-features = false, features = ["regular"] }
 ammonia = "4.1"
 deunicode = "1.6"
 url = { version = "2", default-features = false, features = ["std"] }

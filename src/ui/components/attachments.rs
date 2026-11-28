@@ -727,6 +727,22 @@ mod tests {
         assert!(!model.thumbnail_failures.contains(&path));
     }
 
+    fn render_headless(
+        ctx: &egui::Context,
+        model: &AttachmentsModel,
+        textures: &HashMap<PathBuf, egui::TextureHandle>,
+    ) -> Vec<AttachmentsMsg> {
+        let mut msgs = Vec::new();
+        ctx.run_ui(Default::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                msgs = view(ui, model, textures);
+            });
+        })
+        .textures_delta
+        .clear(); // No renderer in these tests.
+        msgs
+    }
+
     #[test]
     fn remove_clears_thumbnail_loading_for_readded_path() {
         let tmp = TempDir::new().unwrap();
@@ -752,13 +768,7 @@ mod tests {
 
         assert!(model.add_path(path.clone()));
 
-        let ctx = egui::Context::default();
-        let mut out = Vec::new();
-        let _ = ctx.run_ui(Default::default(), |ui| {
-            egui::CentralPanel::default().show(ui, |ui| {
-                out = view(ui, &model, &HashMap::new());
-            });
-        });
+        let out = render_headless(&egui::Context::default(), &model, &HashMap::new());
 
         assert!(
             out.iter()
@@ -772,14 +782,7 @@ mod tests {
         let path = PathBuf::from("example.png");
         assert!(model.add_path(path.clone()));
 
-        let ctx = egui::Context::default();
-        let mut out = Vec::new();
-
-        let _ = ctx.run_ui(Default::default(), |ui| {
-            egui::CentralPanel::default().show(ui, |ui| {
-                out = view(ui, &model, &HashMap::new());
-            });
-        });
+        let out = render_headless(&egui::Context::default(), &model, &HashMap::new());
 
         assert!(
             out.iter()
@@ -794,7 +797,6 @@ mod tests {
         assert!(model.add_path(path.clone()));
 
         let ctx = egui::Context::default();
-        let mut out = Vec::new();
         let mut textures = HashMap::new();
         textures.insert(
             path.clone(),
@@ -805,11 +807,7 @@ mod tests {
             ),
         );
 
-        let _ = ctx.run_ui(Default::default(), |ui| {
-            egui::CentralPanel::default().show(ui, |ui| {
-                out = view(ui, &model, &textures);
-            });
-        });
+        let out = render_headless(&ctx, &model, &textures);
 
         assert!(
             !out.iter()

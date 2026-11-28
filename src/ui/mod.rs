@@ -299,11 +299,11 @@ impl ElnPackApp {
     /// Render the global theme preference control with a small vertical gap.
     ///
     /// Adds a 2.0-point vertical spacer, then inserts egui's built-in global theme
-    /// preference switch into the provided UI.
+    /// preference controls into the provided UI.
     ///
     fn render_theme_controls(&mut self, ui: &mut egui::Ui) {
         ui.add_space(2.0);
-        egui::widgets::global_theme_preference_switch(ui);
+        egui::widgets::global_theme_preference_buttons(ui);
     }
 
     /// Render a compact help button that opens the hosted user guide in a browser tab.
