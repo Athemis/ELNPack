@@ -16,7 +16,7 @@ use anyhow::{Context, Result};
 use pulldown_cmark::{Options, Parser, html};
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 use uuid::Uuid;
-use zip::{CompressionMethod, write::FileOptions};
+use zip::{CompressionMethod, write::SimpleFileOptions};
 
 use crate::models::attachment::{Attachment, assert_unique_sanitized_names};
 use crate::models::extra_fields::{ExtraField, ExtraFieldGroup};
@@ -156,8 +156,7 @@ pub fn build_and_write_archive(
     let file = File::create(output)
         .with_context(|| format!("Failed to write archive file {:?}", output))?;
     let mut zip = zip::ZipWriter::new(file);
-    let options: FileOptions<'_, ()> =
-        FileOptions::default().compression_method(CompressionMethod::Deflated);
+    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
 
     zip.add_directory(&root_prefix, options)
         .context("Failed to create root directory in archive")?;
