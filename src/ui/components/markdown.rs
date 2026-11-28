@@ -343,7 +343,7 @@ pub fn view(model: &MarkdownModel, ui: &mut egui::Ui) -> Vec<MarkdownMsg> {
             .min_size([ui.available_width(), 100.0])
             .max_size([ui.available_width(), f32::INFINITY])
             .show(ui, |ui| {
-                let body_id = ui.id().with("body_text_edit");
+                let body_id = ui.scope_id().with("body_text_edit");
 
                 // Load existing state before rendering
                 if let Some(state) = TextEditState::load(ui.ctx(), body_id) {
