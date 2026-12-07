@@ -14,7 +14,7 @@ keywords = ["science", "eln", "electronic-lab-notebook", "ro-crate", "research-d
 
 [dependencies]
 eframe = "0.37"
-egui = "0.37"
+egui = "0.38"
 egui_extras = { version = "0.37", features = ["datepicker", "image", "svg"] }
 rfd = "0.18"
 zip = { version = "9.8", default-features = false, features = ["deflate"] }
