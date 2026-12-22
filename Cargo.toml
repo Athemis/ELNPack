@@ -36,7 +36,7 @@ ammonia = "4.1"
 deunicode = "1.6"
 url = { version = "2", default-features = false, features = ["std"] }
 uuid = { version = "1", features = ["v4"] }
-email_address = "0.2"
+email_address = "0.3"
 open = "5"
 
 [dev-dependencies]
