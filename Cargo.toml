@@ -13,7 +13,7 @@ keywords = ["science", "eln", "electronic-lab-notebook", "ro-crate", "research-d
 
 
 [dependencies]
-eframe = "0.37"
+eframe = "0.38"
 egui = "0.37"
 egui_extras = { version = "0.37", features = ["datepicker", "image", "svg"] }
 rfd = "0.18"
